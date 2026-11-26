@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 # Імпорт ДБ, кнопок, тексту та іншого
 from database import CV, SessionLocal, init_db
-from keyboards import get_cv_actions_keyboard, get_main_keyboard
+from keyboards import get_cv_actions_keyboard, get_main_keyboard, get_generate_pdf_keyboard, get_template_resume
 from pdf_maker import create_pdf
 from texts import HELP_TEXT, SURVEY_STEPS, format_cv_card, format_welcome
 
@@ -20,9 +20,9 @@ user_drafts = {}
 
 # Команда /start
 @bot.message_handler(commands=['start'])
-def hello(message):
+def start_command(message):
     text = format_welcome(message.from_user.first_name)
-    bot.send_message(message.chat.id, text , reply_markup=get_main_keyboard())
+    bot.send_message(message.chat.id, text ,reply_markup=get_main_keyboard())
 
 # Команда /help
 @bot.message_handler(commands=['help'])
@@ -116,11 +116,12 @@ def finish_cv(message):
         session.commit()
     user_drafts.pop(chat_id, None)
 
+    # Одразу після опитування вибір шаблону
     bot.send_message(
         chat_id,
-        "✅ <b>Твоє резюме збережено в базу даних!</b>\nМожеш одразу завантажити готовий PDF-файл:",
+        "✅ <b>Твоє резюме збережено!</b>\nОбери дизайн оформлення:",
         parse_mode='html',
-        reply_markup=get_cv_actions_keyboard()
+        reply_markup=get_template_resume()
     )
 
 # - ПЕРЕГЛЯД ТА ГЕНЕРАЦІЯ PDF -
