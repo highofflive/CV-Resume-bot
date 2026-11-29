@@ -2,32 +2,40 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<title>CV</title>
 <style>
-  @font-face { font-family: "Arial"; src: url("../../../arial.ttf"); }
-  @font-face { font-family: "Arial"; font-weight: bold; src: url("../../../arialbd.ttf"); }
+  @font-face { font-family: "CVSans"; src: url("../../../arial.ttf"); }
+  @font-face { font-family: "CVSans"; font-weight: bold; src: url("../../../arialbd.ttf"); }
+
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    width: 210mm; height: 297mm; font-family: "Arial", sans-serif;
-    background: url("{{ bg }}") center / cover no-repeat;
-  }
-  .card {
-    margin: 18mm 14mm; padding: 12mm; border-radius: 5mm;
-    background: rgba(255,255,255,.88);
-  }
-  h1 { font-size: 26pt; color: #222; }
-  .position { font-size: 13pt; color: #555; margin: 2mm 0 6mm; }
-  h2 { font-size: 12pt; text-transform: uppercase; color: #222; margin: 7mm 0 2mm; border-bottom: 1.5px solid #222; }
-  p { font-size: 10pt; line-height: 1.6; color: #222; white-space: pre-line; }
+  html, body { width: 210mm; }
+  body { font-family: "CVSans", Arial, Helvetica, sans-serif; color: #1b1b1b; }
+
+  /* Фон користувача: fixed повторюється на кожній сторінці */
+  .bg { position: fixed; top: 0; left: 0; width: 210mm; height: 297mm; z-index: -1;
+        background: url("{{ bg }}") center / cover no-repeat; }
+
+  .wrap { padding: 16mm 14mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .card { padding: 11mm 12mm; border-radius: 4mm; background: rgba(255, 255, 255, .9);
+          -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  h1 { font-size: 26pt; line-height: 1.12; overflow-wrap: anywhere; }
+  .position { font-size: 13pt; color: #555; margin: 2mm 0 4mm; }
+  h2 { font-size: 11.5pt; margin: 7mm 0 2mm; padding-bottom: 1mm; border-bottom: 1.2pt solid #1b1b1b; }
+  p { font-size: 10pt; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>{{ cv.name }}</h1>
-    <div class="position">{{ cv.position }}</div>
-    <h2>Контакти</h2><p>{{ cv.contacts }}</p>
-    <h2>Навички</h2><p>{{ cv.skills }}</p>
-    <h2>Досвід</h2><p>{{ cv.experience }}</p>
+  <div class="bg"></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>{{ cv.name }}</h1>
+      <div class="position">{{ cv.position }}</div>
+      {% if cv.contacts %}<h2>Контакти</h2><p>{{ cv.contacts }}</p>{% endif %}
+      {% if cv.skills %}<h2>Навички</h2><p>{{ cv.skills }}</p>{% endif %}
+      {% if cv.experience %}<h2>Досвід</h2><p>{{ cv.experience }}</p>{% endif %}
+    </div>
   </div>
 </body>
 </html>

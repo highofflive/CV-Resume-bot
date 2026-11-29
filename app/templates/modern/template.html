@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CV</title>
+{% macro ico(kind) -%}
+<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+{%- if kind == 'mail' -%}
+  <rect x="3" y="5" width="18" height="14" rx="1.5" fill="none" stroke="#222" stroke-width="2"/><path d="M3.5 6.8 12 13l8.5-6.2" fill="none" stroke="#222" stroke-width="2"/>
+{%- elif kind == 'phone' -%}
+  <path fill="#222" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>
+{%- elif kind == 'link' -%}
+  <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+{%- else -%}
+  <path fill="#222" d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+<style>
+  @font-face { font-family: "CVSans"; src: url("../../../arial.ttf"); }
+  @font-face { font-family: "CVSans"; font-weight: bold; src: url("../../../arialbd.ttf"); }
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; }
+  body { font-family: "CVSans", Arial, Helvetica, sans-serif; color: #222; }
+
+  /* Вертикальна лінія між колонками: fixed повторюється на кожній сторінці,
+     а сіра шапка на 1-й сторінці лежить поверх неї */
+  .divider { position: fixed; top: 0; left: 78mm; height: 297mm; border-left: 0.8pt solid #222; z-index: -1; }
+
+  header { height: 46mm; padding: 0 14mm; display: flex; align-items: center; gap: 10mm;
+           background: #efefef; border-bottom: 0.8pt solid #d4d4d4; }
+  .photo { width: 34mm; height: 34mm; border-radius: 50%; object-fit: cover; flex: none; background: #cfcfcf; }
+  .monogram { width: 34mm; height: 34mm; border-radius: 50%; flex: none; background: #8d8d8d; color: #fff;
+              display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 26pt; }
+  .who { min-width: 0; }
+  h1 { font-size: 29pt; line-height: 1.1; font-weight: bold; color: #1a1a1a; overflow-wrap: anywhere; }
+  .position { font-size: 14pt; color: #555; margin-top: 2.5mm; overflow-wrap: anywhere; }
+
+  /* Відступи зверху/знизу клонуються на кожну сторінку */
+  .cols { display: grid; grid-template-columns: 78mm 1fr; padding: 12mm 0;
+          -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .left  { padding: 0 9mm 0 14mm; }
+  .right { padding: 0 14mm 0 11mm; }
+
+  section { margin-bottom: 9mm; }
+  h2 { font-size: 10.5pt; font-weight: bold; letter-spacing: 2.2pt; text-transform: uppercase;
+       color: #1a1a1a; margin-bottom: 4.5mm; }
+  p, li, .line { font-size: 8.8pt; line-height: 1.55; overflow-wrap: anywhere; }
+  p { white-space: pre-line; }
+  ul { list-style: none; }
+
+  .contacts li { display: flex; align-items: flex-start; gap: 3mm; margin-bottom: 2.4mm; }
+  .contacts svg { flex: none; margin-top: 0.6mm; }
+
+  .dots li { position: relative; padding-left: 4.2mm; margin-bottom: 1.8mm; }
+  .dots li::before { content: ""; position: absolute; left: 0.6mm; top: 2.3mm; width: 1.1mm; height: 1.1mm; background: #666; }
+
+  .edu { margin-bottom: 5mm; break-inside: avoid; }
+  .edu .line { font-size: 8.5pt; }
+  .edu .b { font-weight: bold; text-transform: uppercase; font-size: 8.5pt; }
+
+  .job { margin-bottom: 7mm; break-inside: avoid; }
+  .job-title { font-size: 9pt; font-weight: bold; text-transform: uppercase; line-height: 1.4; }
+  .job-company { font-size: 9pt; font-weight: bold; margin: 1.6mm 0 2mm; color: #333; }
+
+  .refs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; row-gap: 5mm; }
+  .ref { break-inside: avoid; }
+  .ref-name { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; }
+  .ref-co { font-size: 8.5pt; color: #333; margin-bottom: 1mm; }
+  .ref .line { font-size: 7.8pt; color: #444; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="divider"></div>
+
+  <header>
+    {% if cv.photo %}<img class="photo" src="{{ cv.photo }}" alt="">
+    {% else %}<div class="monogram">{{ cv.initials }}</div>{% endif %}
+    <div class="who">
+      <h1>{{ cv.name }}</h1>
+      <div class="position">{{ cv.position }}</div>
+    </div>
+  </header>
+
+  <div class="cols">
+    <div class="left">
+      {% if cv.contacts_list %}
+      <section>
+        <h2>Контакти:</h2>
+        <ul class="contacts">
+          {% for line in cv.contacts_list %}
+          <li>
+            {% if '@' in line %}{{ ico('mail') }}
+            {% elif line[0] in '+0123456789(' %}{{ ico('phone') }}
+            {% elif 't.me' in line or 'http' in line or 'www.' in line or 'github' in line or 'linkedin' in line %}{{ ico('link') }}
+            {% else %}{{ ico('pin') }}{% endif %}
+            <span class="line">{{ line }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if cv.skills_list %}
+      <section>
+        <h2>Навички:</h2>
+        <ul class="dots">{% for s in cv.skills_list %}<li>{{ s }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if cv.education_blocks %}
+      <section>
+        <h2>Освіта:</h2>
+        {% for block in cv.education_blocks %}
+        <div class="edu">
+          {% for l in block %}<div class="line{% if l.b %} b{% endif %}">{{ l.t }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if cv.languages_list %}
+      <section>
+        <h2>Мови:</h2>
+        <ul class="dots">{% for s in cv.languages_list %}<li>{{ s }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </div>
+
+    <div class="right">
+      {% if cv.about %}
+      <section>
+        <h2>Про себе:</h2>
+        <p>{{ cv.about }}</p>
+      </section>
+      {% endif %}
+
+      {% if cv.experience_blocks %}
+      <section>
+        <h2>Досвід:</h2>
+        {% for job in cv.experience_blocks %}
+        <div class="job">
+          {% if job.text %}<p>{{ job.text }}</p>{% endif %}
+          {% if job.title %}<div class="job-title">{{ job.title }}</div>{% endif %}
+          {% if job.company %}<div class="job-company">{{ job.company }}</div>{% endif %}
+          {% if job['items'] %}<ul class="dots">{% for it in job['items'] %}<li>{{ it }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if cv.reference_blocks %}
+      <section>
+        <h2>Рекомендації:</h2>
+        <div class="refs">
+          {% for r in cv.reference_blocks %}
+          <div class="ref">
+            <div class="ref-name">{{ r.name }}</div>
+            {% if r.company %}<div class="ref-co">{{ r.company }}</div>{% endif %}
+            {% for l in r.lines %}<div class="line">{{ l }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

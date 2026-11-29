@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CV</title>
+<style>
+  @font-face { font-family: "CVSans"; src: url("../../../arial.ttf"); }
+  @font-face { font-family: "CVSans"; font-weight: bold; src: url("../../../arialbd.ttf"); }
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; }
+  body { font-family: "CVSans", Arial, Helvetica, sans-serif; color: #14161a; }
+
+  .page { padding: 24mm 22mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  .accent { width: 12mm; height: 1.4mm; background: #2f5bea; margin-bottom: 8mm; }
+  h1 { font-size: 34pt; font-weight: normal; line-height: 1.08; overflow-wrap: anywhere; }
+  .position { font-size: 13pt; color: #2f5bea; margin-top: 4mm; overflow-wrap: anywhere; }
+
+  .grid { display: grid; grid-template-columns: 48mm 1fr; column-gap: 12mm; margin-top: 18mm; }
+  section { margin-bottom: 10mm; }
+  h2 { font-size: 9.5pt; color: #8a8f98; margin-bottom: 2.5mm; }
+  p { font-size: 10pt; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+  .left p { font-size: 9.5pt; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="accent"></div>
+    <h1>{{ cv.name }}</h1>
+    <div class="position">{{ cv.position }}</div>
+
+    <div class="grid">
+      <div class="left">
+        {% if cv.contacts %}<section><h2>Контакти</h2><p>{{ cv.contacts }}</p></section>{% endif %}
+        {% if cv.skills %}<section><h2>Навички</h2><p>{{ cv.skills }}</p></section>{% endif %}
+      </div>
+      <div class="right">
+        {% if cv.experience %}<section><h2>Досвід</h2><p>{{ cv.experience }}</p></section>{% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CV</title>
+<style>
+  @font-face { font-family: "CVSans"; src: url("../../../arial.ttf"); }
+  @font-face { font-family: "CVSans"; font-weight: bold; src: url("../../../arialbd.ttf"); }
+
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; }
+  body { font-family: "CVSans", Arial, Helvetica, sans-serif; color: #1c2528; }
+
+  /* Темна смуга зліва: fixed повторюється на кожній сторінці PDF */
+  .rail { position: fixed; top: 0; left: 0; width: 72mm; height: 297mm; background: #17383a; z-index: -1; }
+
+  .side { float: left; width: 72mm; padding: 20mm 9mm; color: #eaf2f0;
+          -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .monogram { width: 24mm; height: 24mm; border-radius: 50%; background: #f0b44c; color: #17383a;
+              font-weight: bold; font-size: 22pt; display: flex; align-items: center;
+              justify-content: center; margin-bottom: 10mm; }
+  .side section { margin-bottom: 9mm; }
+  .side h3 { font-size: 11pt; padding-bottom: 2mm; margin-bottom: 3mm;
+             border-bottom: 0.6pt solid rgba(234, 242, 240, .35); }
+  .side p { font-size: 9.5pt; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+
+  .main { margin-left: 72mm; padding: 20mm 14mm;
+          -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .main h1 { font-size: 30pt; line-height: 1.1; color: #17383a; overflow-wrap: anywhere; }
+  .position { font-size: 13pt; color: #5b6a6d; margin-top: 3mm; overflow-wrap: anywhere; }
+  .main h2 { position: relative; font-size: 12pt; color: #17383a; margin: 12mm 0 4mm; padding-top: 4mm; }
+  .main h2::before { content: ""; position: absolute; top: 0; left: 0; width: 10mm; height: 1.2mm; background: #f0b44c; }
+  .main p { font-size: 10pt; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <div class="rail"></div>
+
+  <aside class="side">
+    {% set parts = (cv.name or '').split() %}
+    <div class="monogram">{{ (parts[0][:1] if parts else '')|upper }}{{ (parts[1][:1] if parts|length > 1 else '')|upper }}</div>
+    {% if cv.contacts %}
+    <section><h3>Контакти</h3><p>{{ cv.contacts }}</p></section>
+    {% endif %}
+    {% if cv.skills %}
+    <section><h3>Навички</h3><p>{{ cv.skills }}</p></section>
+    {% endif %}
+  </aside>
+
+  <main class="main">
+    <h1>{{ cv.name }}</h1>
+    <div class="position">{{ cv.position }}</div>
+    {% if cv.experience %}
+    <h2>Досвід</h2>
+    <p>{{ cv.experience }}</p>
+    {% endif %}
+  </main>
+</body>
+</html>
