@@ -1,5 +1,6 @@
 import os
 import telebot
+import traceback
 # Завантажує налаштування та секретні дані (паролі, API-ключі) з файлу .env
 from dotenv import load_dotenv
 
@@ -149,10 +150,51 @@ def view_saved_cv(call):
         reply_markup=get_cv_actions_keyboard()
     )
 
-    
-@bot.callback_query_handler(func=lambda call: call.data == "make_pdf")
-def send_pdf_cv(call):
+# Які стилі існують (ключі = назви папок у app/templates і callback_data кнопок)
+TEMPLATE_NAMES = {
+    "modern": "З фото (двоколонковий)",
+    "classic": "З темною колонкою",
+    "minimal": "Мінімалістичний",
+}
+
+
+def show(call, text, markup):
+    """Змінює текст повідомлення; якщо не вийшло, надсилає нове."""
+    try:
+        bot.edit_message_text(text, call.message.chat.id, call.message.message_id,
+                              reply_markup=markup)
+    except Exception:
+        bot.send_message(call.message.chat.id, text, reply_markup=markup)
+
+
+# Крок 1: кнопка «Створити PDF» (make_pdf) або «Обрати інший шаблон» (choose_template)
+@bot.callback_query_handler(func=lambda call: call.data in ("make_pdf", "choose_template"))
+def choose_template(call):
+    bot.answer_callback_query(call.id)
+    show(call, "Оберіть стиль оформлення PDF:", get_template_resume())
+
+
+# Крок 2: користувач натиснув на стиль (pdf:modern, pdf:classic, ...)
+@bot.callback_query_handler(func=lambda call: call.data.startswith("pdf:"))
+def template_selected(call):
+    template = call.data.split(":", 1)[1]
+    bot.answer_callback_query(call.id)
+    if template not in TEMPLATE_NAMES:
+        return
+    show(call,
+         f"Обрано стиль «{TEMPLATE_NAMES[template]}». Натисни кнопку, щоб створити PDF.",
+         get_generate_pdf_keyboard(template))
+
+
+# Крок 3: натиснули «Згенерувати PDF-файл» (generate_pdf:modern, ...)
+@bot.callback_query_handler(func=lambda call: call.data.startswith("generate_pdf:"))
+def generate_pdf(call):
+    template = call.data.split(":", 1)[1]
     chat_id = call.message.chat.id
+
+    if template not in TEMPLATE_NAMES:
+        bot.answer_callback_query(call.id)
+        return
 
     with SessionLocal() as session:
         cv = session.get(CV, chat_id)
@@ -161,21 +203,27 @@ def send_pdf_cv(call):
         bot.answer_callback_query(call.id, "Спочатку створи резюме!", show_alert=True)
         return
 
-    bot.answer_callback_query(call.id, 'Генерую PDF...')
-    filename = f"CV_{chat_id}.pdf"
+    bot.answer_callback_query(call.id, "Генерую PDF...")
+    bot.send_chat_action(chat_id, "upload_document")
 
+    pdf_path = None
     try:
-        create_pdf(cv, filename)
-        with open(filename, "rb") as pdf_file:
+        pdf_path = create_pdf(cv, template=template)   # тепер функція сама повертає шлях
+        with open(pdf_path, "rb") as pdf_file:
             bot.send_document(
                 chat_id,
                 pdf_file,
-                caption="🎉 Твоє резюме готове! Успіхів на співбесідах."
+                caption="🎉 Твоє резюме готове! Успіхів на співбесідах.",
+                visible_file_name="CV.pdf"
             )
+    except Exception:
+        traceback.print_exc()   # повну причину побачиш у терміналі
+        bot.send_message(chat_id, "⚠️ Не вдалося створити PDF. Спробуй інший стиль.")
     finally:
-        # Гарантовано видаляємо тимчасовий PDF з диска, навіть якщо під час відправки стався збій
-        if os.path.exists(filename):
-            os.remove(filename)
+        # Видаляємо тимчасовий PDF з диска
+        if pdf_path and os.path.exists(pdf_path):
+            os.remove(pdf_path)
+
 
 if __name__ == "__main__":
     print("Бот запустився...")
