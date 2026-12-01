@@ -31,7 +31,7 @@ def analyze_resume_ats(resume_data: str, job_description: str) -> dict:
     user_prompt = f"Дані резюме:\n{resume_data}\n\nОпис вакансії:\n{job_description}"
     
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="qwen/qwen3.8-27b",
         messages=[
             {"role": "system", "content": ATS_SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt}

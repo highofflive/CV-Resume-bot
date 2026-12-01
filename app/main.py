@@ -228,12 +228,14 @@ def generate_pdf(call):
 
 # - ПЕРЕВІРКА РЕЗЮМЕ ЧЕРЕЗ ATS -
 
-@bot.message_handler(func=lambda message: message.text == "📊 Перевірити через ATS")
-def ask_job_description(message):
-    chat_id = message.chat.id
+@bot.callback_query_handler(func=lambda call: call.data == "check_ats")
+def ask_job_description(call):
+    chat_id = call.message.chat.id
+    bot.answer_callback_query(call.id)  # прибирає ефект завантаження з кнопки
+
     with SessionLocal() as session:
         cv = session.get(CV, chat_id)
-    
+
     if not cv:
         bot.send_message(
             chat_id, 
@@ -241,10 +243,11 @@ def ask_job_description(message):
             reply_markup=get_main_keyboard()
         )
         return
+
     msg = bot.send_message(
-        chat_id,
-        "Введи текст вакансії або надішли посилання на неї (наприклад, з work.ua):",
-        parse_mode='Markdown'
+        chat_id, 
+        "Надішли **посилання на вакансію** або встав її **текст**, під який хочеш перевірити резюме:",
+        parse_mode="Markdown"
     )
     bot.register_next_step_handler(msg, process_ats_step, cv)
 
@@ -256,7 +259,7 @@ def process_ats_step(message, cv):
         return
 
     user_input = message.text.strip()
-    is_url = user_input.startswith("http://") or user_input.startswith("https://")
+    is_url = user_input.startswith(("http://", "https://"))
 
     if is_url:
         wait_msg = bot.send_message(chat_id, "🌐 Завантажую опис вакансії за посиланням...")
@@ -285,14 +288,17 @@ def process_ats_step(message, cv):
         resume_text = format_cv_card(cv)
         analysis = analyze_resume_ats(resume_text, job_description)
         result_text = format_ats_result(analysis)
-
+        
         bot.delete_message(chat_id, wait_msg.message_id)
         bot.send_message(chat_id, result_text, parse_mode="HTML", reply_markup=get_main_keyboard())
     except Exception:
         traceback.print_exc()
         bot.delete_message(chat_id, wait_msg.message_id)
-        bot.send_message(chat_id, "⚠️ Сталася помилка під час аналізу. Спробуй ще раз пізніше.", reply_markup=get_main_keyboard())
-
+        bot.send_message(
+            chat_id, 
+            "Сталася помилка під час аналізу. Спробуйте пізніше.",
+            reply_markup=get_main_keyboard()
+        )
 if __name__ == "__main__":
     print("Бот запустився...")
     bot.infinity_polling()
