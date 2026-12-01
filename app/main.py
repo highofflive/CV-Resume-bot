@@ -1,3 +1,4 @@
+# Імпорт бібліотек
 import os
 import telebot
 import traceback
@@ -225,6 +226,72 @@ def generate_pdf(call):
         if pdf_path and os.path.exists(pdf_path):
             os.remove(pdf_path)
 
+# - ПЕРЕВІРКА РЕЗЮМЕ ЧЕРЕЗ ATS -
+
+@bot.message_handler(func=lambda message: message.text == "📊 Перевірити через ATS")
+def ask_job_description(message):
+    chat_id = message.chat.id
+    with SessionLocal() as session:
+        cv = session.get(CV, chat_id)
+    
+    if not cv:
+        bot.send_message(
+            chat_id, 
+            "📭 У базі даних ще немає твого резюме. Створи його кнопкою нижче:",
+            reply_markup=get_main_keyboard()
+        )
+        return
+    msg = bot.send_message(
+        chat_id,
+        "Введи текст вакансії або надішли посилання на неї (наприклад, з work.ua):",
+        parse_mode='Markdown'
+    )
+    bot.register_next_step_handler(msg, process_ats_step, cv)
+
+def process_ats_step(message, cv):
+    chat_id = message.chat.id
+    if not message.text:
+        msg = bot.send_message(chat_id, "Будь ласка, надішли текстове повідомлення або посилання.")
+        bot.register_next_step_handler(msg, process_ats_step, cv)
+        return
+
+    user_input = message.text.strip()
+    is_url = user_input.startswith("http://") or user_input.startswith("https://")
+
+    if is_url:
+        wait_msg = bot.send_message(chat_id, "🌐 Завантажую опис вакансії за посиланням...")
+        try:
+            job_description = fetch_job_text_from_url(user_input)
+            bot.edit_message_text(
+                "⏳ Текст отримано! Аналізую резюме за алгоритмами ATS...", 
+                chat_id, 
+                wait_msg.message_id
+            )
+        except Exception:
+            bot.delete_message(chat_id, wait_msg.message_id)
+            retry_msg = bot.send_message(
+                chat_id,
+                "⚠️ Не вдалося відкрити це посилання (сайт може вимагати вхід або блокувати ботів).\n\n"
+                "Будь ласка, **скопіюй текст вакансії блоком** і надішли його сюди:",
+                parse_mode="Markdown"
+            )
+            bot.register_next_step_handler(retry_msg, process_ats_step, cv)
+            return
+    else:
+        job_description = user_input
+        wait_msg = bot.send_message(chat_id, "⏳ Аналізую резюме за алгоритмами ATS...")
+
+    try:
+        resume_text = format_cv_card(cv)
+        analysis = analyze_resume_ats(resume_text, job_description)
+        result_text = format_ats_result(analysis)
+
+        bot.delete_message(chat_id, wait_msg.message_id)
+        bot.send_message(chat_id, result_text, parse_mode="HTML", reply_markup=get_main_keyboard())
+    except Exception:
+        traceback.print_exc()
+        bot.delete_message(chat_id, wait_msg.message_id)
+        bot.send_message(chat_id, "⚠️ Сталася помилка під час аналізу. Спробуй ще раз пізніше.", reply_markup=get_main_keyboard())
 
 if __name__ == "__main__":
     print("Бот запустився...")
