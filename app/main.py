@@ -8,7 +8,8 @@ from dotenv import load_dotenv
 from database import CV, SessionLocal, init_db
 from keyboards import get_cv_actions_keyboard, get_main_keyboard, get_generate_pdf_keyboard, get_template_resume
 from pdf_maker import create_pdf
-from texts import HELP_TEXT, SURVEY_STEPS, format_cv_card, format_welcome
+from texts import HELP_TEXT, SURVEY_STEPS, format_cv_card, format_welcome, format_ats_result
+from ats_service import analyze_resume_ats, fetch_job_text_from_url
 
 load_dotenv()
 bot = telebot.TeleBot(os.getenv("BOT_TOKEN"))
