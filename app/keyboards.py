@@ -22,11 +22,16 @@ def get_cv_actions_keyboard() -> types.InlineKeyboardMarkup:
         text="🎨 Завантажити PDF",
         callback_data="choose_template"
     )
+    btn_ats = types.InlineKeyboardButton(
+        text="📊 Перевірити через ATS",
+        callback_data="check_ats"
+    )
+
     btn_refill = types.InlineKeyboardButton(
         text="🔄 Заповнити заново",
         callback_data="start_cv"
     )
-    markup.add(btn_pdf, btn_refill)
+    markup.add(btn_pdf, btn_ats, btn_refill)
     return markup
 
 def get_template_resume() -> types.InlineKeyboardMarkup:
