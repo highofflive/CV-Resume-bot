@@ -39,3 +39,30 @@ def format_cv_card(cv) -> str:
         f"🛠 <b>Навички:</b> {cv.skills}\n"
         f"📚 <b>Досвід та освіта:</b>\n{cv.experience}"
     )
+
+ATS_SYSTEM_PROMPT = """
+Ти — професійна система ATS (Applicant Tracking System) та досвідчений рекрутер.
+Твоє завдання — порівняти резюме кандидата з описом вакансії (Job Description).
+Поверни результат виключно у форматі JSON за таким шаблоном:
+{
+    "ats_score": 78,
+    "matching_keywords": ["Python", "SQL"],
+    "missing_keywords": ["Docker", "AWS"],
+    "strengths": ["Чіткий опис досвіду"],
+    "recommendations": ["Додай у розділ навичок роботу з Docker"]
+}
+"""
+
+def format_ats_result(result: dict) -> str:
+    matching = ", ".join(result.get("matching_keywords", [])) or "Не знайдено"
+    missing = ", ".join(result.get("missing_keywords", [])) or "Не знайдено"
+    strengths = "\n".join(f"- {s}" for s in result.get("strengths", [])) or "Не знайдено"
+    recommendations = "\n".join(f"- {r}" for r in result.get("recommendations", [])) or "Не знайдено"
+
+    return (
+        f"🎯 <b>ATS Score: {result.get('ats_score', 0)}/100</b>\n\n"
+        f"✅ <b>Знайдені ключові слова:</b> {matching}\n"
+        f"❌ <b>Відсутні ключові слова:</b> {missing}\n\n"
+        f"💪 <b>Сильні сторони:</b>\n{strengths}\n\n"
+        f"💡 <b>Рекомендації:</b>\n{recommendations}"
+    )
